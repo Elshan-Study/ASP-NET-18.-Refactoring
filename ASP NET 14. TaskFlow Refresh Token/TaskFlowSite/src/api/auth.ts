@@ -7,7 +7,7 @@ export async function login(email: string, password: string) {
         body: JSON.stringify({ email, password }),
     });
     if(res.ok && res.data?.success && res.data.data){
-        setAuthTokens(res.data.data.token, res.data.data.refreshToken);
+        setAuthTokens(res.data.data.accessToken, res.data.data.refreshToken);
         return{success:true, data:res.data.data};
     }
     return {
@@ -29,7 +29,7 @@ export async function register(payload:{
         body: JSON.stringify(payload),
     });
     if(res.ok && res.data?.success && res.data.data){
-        setAuthTokens(res.data.data.token, res.data.data.refreshToken);
+        setAuthTokens(res.data.data.accessToken, res.data.data.refreshToken);
         return{success:true, data:res.data.data};
     }
     return {

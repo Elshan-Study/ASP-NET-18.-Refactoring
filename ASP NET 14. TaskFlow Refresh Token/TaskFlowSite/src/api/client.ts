@@ -41,7 +41,7 @@ async function refreshAccessToken():Promise<boolean>{
         if(!res.ok) return false;
 
         const json = (await res.json()) as ApiResponse<{
-            token: string;
+            accessToken: string;
             refreshToken: string;
             expiresAt:string;
             refreshTokenExpiresAt:string;
@@ -50,10 +50,10 @@ async function refreshAccessToken():Promise<boolean>{
         }>;
 
         if(!json.success || !json.data) return false;
-        accessToken = json.data.token;
+        accessToken = json.data.accessToken;
         refreshToken = json.data.refreshToken;
 
-        onTokensUpdated?.({token:json.data.token, refreshToken:json.data.refreshToken});
+        onTokensUpdated?.({token:json.data.accessToken, refreshToken:json.data.refreshToken});
 
         return true;
     }
@@ -109,7 +109,7 @@ export interface ProblemDetails{
     type?: string;
     title?: string;
     status?:number;
-    details?:string;
+    detail?:string;
     instance?: string;
     errors?:Record<string, string[]>;
 }

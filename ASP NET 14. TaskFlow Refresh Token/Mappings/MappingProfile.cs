@@ -36,14 +36,16 @@ public class MappingProfile : Profile
 
         CreateMap<CreateTaskItemDto, TaskItem>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
-            .ForMember(dest => dest.Status, opt => opt.Ignore())
+            .ForMember(dest => dest.Status, opt=> opt.MapFrom(src=> Models.TaskStatus.ToDo))
             .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTime.UtcNow))
             .ForMember(dest => dest.UpdatedAt, opt => opt.Ignore())
             .ForMember(dest => dest.Project, opt => opt.Ignore());
 
-        CreateMap<CreateTaskItemDto, TaskItem>()
+        CreateMap<UpdateTaskItemDto, TaskItem>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+            .ForMember(dest => dest.Status, opt => opt.MapFrom(src =>src.Status))
+            .ForMember(dest => dest.Priority, opt => opt.MapFrom(src =>src.Priority))
             .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTime.UtcNow))
             .ForMember(dest => dest.Project, opt => opt.Ignore())
             .ForMember(dest => dest.ProjectId, opt => opt.Ignore());
