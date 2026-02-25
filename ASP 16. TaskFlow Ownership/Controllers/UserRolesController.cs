@@ -111,7 +111,44 @@ public class UserRolesController : ControllerBase
     [HttpDelete("{userId}/roles/{roleName}")]
     public async Task<ActionResult<ApiResponse<UserWithRolesDto>>> DeleteRole(string userId, string roleName)
     {
-        throw new NotImplementedException();
+        if (string.IsNullOrWhiteSpace(roleName))
+            return BadRequest(ApiResponse<UserWithRolesDto>.ErrorResponse("Role name is required."));
+
+        roleName = roleName.Trim();
+
+        // Только разрешённые роли
+        if (!AllowedRoles.Any(r => r.Equals(roleName, StringComparison.OrdinalIgnoreCase)))
+            return BadRequest(ApiResponse<UserWithRolesDto>.ErrorResponse("Role is not allowed."));
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+            return NotFound();
+
+        // Роль существует в RoleManager
+        if (!await _roleManager.RoleExistsAsync(roleName))
+            return BadRequest(ApiResponse<UserWithRolesDto>.ErrorResponse("Role does not exist."));
+
+        // Пользователь должен состоять в роли
+        if (!await _userManager.IsInRoleAsync(user, roleName))
+            return BadRequest(ApiResponse<UserWithRolesDto>.ErrorResponse("User is not in the specified role."));
+
+        var result = await _userManager.RemoveFromRoleAsync(user, roleName);
+        if (!result.Succeeded)
+            return BadRequest(ApiResponse<UserWithRolesDto>.ErrorResponse("Failed to remove role."));
+
+        var roles = await _userManager.GetRolesAsync(user);
+
+        var userWithRoles = new UserWithRolesDto
+        {
+            Id = user.Id,
+            Email = user.Email!,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Roles = roles.ToList()
+        };
+
+        return Ok(ApiResponse<UserWithRolesDto>.SuccessResponse(userWithRoles, "Role removed successfully."));
     }
+
 
 }
